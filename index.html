@@ -214,11 +214,11 @@ td{padding:8px 8px 8px 0;border-top:1px solid var(--line);font-variant-numeric:t
   .app{display:block}
   nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;align-items:center;padding:calc(env(safe-area-inset-bottom,0px)/2) 4px;border-right:0;border-top:1px solid var(--line);background:var(--surface);z-index:20;gap:0}
   nav .brand,nav .sync,nav a[href="#prefs"]{display:none}
-  nav a{flex-direction:column;justify-content:center;gap:0;font-size:10px;line-height:1.15;padding:3px 4px;flex:1;min-width:0;border-radius:0}
-  nav a svg{width:22px;height:22px}
-  #rest{bottom:50px}
-  #toast{bottom:64px}
-  main{padding-bottom:110px}
+  nav a{flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:10px;line-height:1.15;padding:3px 4px;flex:1;min-width:0;min-height:51px;border-radius:0}
+  nav a svg{width:24px;height:24px}
+  #rest{bottom:60px}
+  #toast{bottom:74px}
+  main{padding-bottom:120px}
   nav a[aria-current="page"]{background:none;color:var(--accent)}
   main{padding:18px 16px 130px}
   h1{font-size:34px}
@@ -232,10 +232,10 @@ td{padding:8px 8px 8px 0;border-top:1px solid var(--line);font-variant-numeric:t
 @media (prefers-reduced-motion:no-preference){ .btn,.chip,.tick{transition:background .12s,border-color .12s} }
 /* installed app: keep clear of the notch and the home indicator */
 @media (max-width:860px){
-  main{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+  main{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
   nav{padding:calc(env(safe-area-inset-bottom,0px)*.12) max(4px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px)*.5) max(4px,env(safe-area-inset-left,0px))}
-  #rest{bottom:calc(50px + env(safe-area-inset-bottom,0px)*.6)}
-  #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px)*.6)}
+  #rest{bottom:calc(60px + env(safe-area-inset-bottom,0px)*.6)}
+  #toast{bottom:calc(74px + env(safe-area-inset-bottom,0px)*.6)}
   .sheet{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 }
 </style>
@@ -489,7 +489,7 @@ const DEF={wUnit:'kg',dUnit:'km',lUnit:'cm',height:null,goal:4,rest:90,customTyp
 const S={settings:{...DEF},body:{entries:[]},months:{}};
 const UI={progTab:'strength',progEx:null,progMetric:'e1',progType:null,bodyMetric:'weight',histCat:'all',libQ:'',libM:'All',pickQ:'',pickM:'All',pickTarget:'W',open:null};
 let W=null; // workout in progress
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.0.1';
 const store={mode:'device',dirty:new Set(),timer:null,chain:Promise.resolve(),note:''};
 const LS='overload:';
 function lsGet(k){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):null}catch(e){return null}}
