@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overload Support</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
+:root{--bg:#eef0f3;--surface:#fbfcfd;--ink:#10151c;--ink2:#465160;--line:#d5dae1;--accent:#cf3320}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1318;--surface:#181d25;--ink:#eef1f5;--ink2:#b6bfcb;--line:#2b3340;--accent:#f0553d}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Figtree,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:40px 20px 64px}
+.brand{font:700 26px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.plates{display:flex;gap:3px;margin:6px 0 28px}.plates i{height:5px;border-radius:2px}
+.plates i:nth-child(1){width:34px;background:#cf3320}.plates i:nth-child(2){width:26px;background:#2a78d6}.plates i:nth-child(3){width:18px;background:#eda100}.plates i:nth-child(4){width:12px;background:#1baf7a}
+h1,h2{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:38px;margin:0 0 6px}h2{font-size:22px;margin:32px 0 6px}
+p,li{color:var(--ink2);max-width:65ch}a{color:var(--accent);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin-top:20px}
+</style>
+</head>
+<body><main>
+<div class="brand">Overload</div><div class="plates"><i></i><i></i><i></i><i></i></div>
+<h1>Support</h1>
+<p>Help for the Overload workout tracker.</p>
+<div class="card">
+<h2>Get in touch</h2>
+<p>To report a problem or suggest a feature, <a href="https://github.com/vidushhebballi/Overload/issues/new">open a support request</a>. Include your iPhone model, the app version (shown in Preferences) and what you were doing when the problem happened.</p>
+</div>
+<h2>Common questions</h2>
+<p><b>Where is my data stored?</b> Only on your device. There are no accounts, so nothing syncs between devices. Use Preferences → Export backup to keep a copy, and Import backup to move it to a new phone.</p>
+<p><b>Rest alerts do not appear.</b> Allow notifications for Overload in iPhone Settings → Notifications → Overload. Alerts appear when the phone is locked or you are in another app; while Overload is open, the timer beeps and vibrates instead.</p>
+<p><b>How do I add the widget?</b> Touch and hold an empty area of your Home Screen, tap Edit → Add Widget, search for Overload and choose a size. The small widget shows this week; the medium and large widgets add your saved workouts.</p>
+<p><b>How are calories worked out?</b> They are estimates based on the activity, duration and your body weight, refined by pace, effort or heart rate when you log them. A number you type in yourself replaces the estimate.</p>
+<p>Read the <a href="privacy.html">privacy policy</a>.</p>
+</main></body>
+</html>
