@@ -506,7 +506,7 @@ const DEF={wUnit:'kg',dUnit:'km',lUnit:'cm',height:null,goal:4,rest:90,customTyp
 const S={settings:{...DEF},body:{entries:[]},months:{}};
 const UI={progTab:'strength',progEx:null,progMetric:'e1',progType:null,bodyMetric:'weight',histCat:'all',libQ:'',libM:'All',pickQ:'',pickM:'All',pickTarget:'W',open:null};
 let W=null; // workout in progress
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.1.1';
 const store={mode:'device',dirty:new Set(),timer:null,chain:Promise.resolve(),note:''};
 const LS='overload:';
 function lsGet(k){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):null}catch(e){return null}}
@@ -598,11 +598,11 @@ function installNote(){
   if(isIOS())return'<div class="note row" style="justify-content:space-between"><span><b>Add Overload to your home screen first:</b> in Safari, tap Share, then “Add to Home Screen”. Data logged in Safari does not carry over to the installed app.</span><button class="btn sm ghost" data-act="hideInstall">Got it</button></div>';
   return'';
 }
-function saveDraft(){if(W)lsSet('draft',W);else lsDel('draft');if(NATIVE)N.pref('draft',W?JSON.stringify(W):null)}
+function saveDraft(){if(W)lsSet('draft',W);else lsDel('draft');if(NATIVE){N.pref('draft',W?JSON.stringify(W):null);N.widgetSoon()}}
 /* ---------- iPhone app (Capacitor): everything here is skipped in a browser ---------- */
 const NATIVE=!!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform()&&window.capacitorExports);
 const N=(()=>{
-  if(!NATIVE)return{pref(){},buzz(k){try{navigator.vibrate&&navigator.vibrate(k==='end'?[200,100,200]:k==='select'?10:15)}catch(e){}},restOn(){},restOff(){},widget(){}};
+  if(!NATIVE)return{pref(){},buzz(k){try{navigator.vibrate&&navigator.vibrate(k==='end'?[200,100,200]:k==='select'?10:15)}catch(e){}},restOn(){},restOff(){},widget(){},widgetSoon(){}};
   const reg=n=>capacitorExports.registerPlugin(n);
   const Pref=reg('Preferences'),Hap=reg('Haptics'),LN=reg('LocalNotifications'),App=reg('App'),Bar=reg('StatusBar'),Kb=reg('Keyboard'),Fs=reg('Filesystem'),Share=reg('Share'),Wb=reg('OverloadWidget');
   const REST_ID=7001;let notifOK=null,lastWidget='',linkSeen={};
@@ -611,19 +611,23 @@ const N=(()=>{
     buzz(k){const p=k==='select'?Hap.selectionChanged():k==='tick'?Hap.impact({style:'LIGHT'}):k==='end'?Hap.notification({type:'WARNING'}):k==='pr'?Hap.notification({type:'SUCCESS'}):Hap.impact({style:'MEDIUM'});p&&p.catch&&p.catch(()=>{})},
     async restOn(at){
       try{
+        if(notifOK===false){const nx=nextUp();Wb.startRest({end:at,workout:(W&&W.name)||'Workout',next:nx.name,detail:nx.detail}).catch(()=>{});return}
         if(notifOK===null){let s=await LN.checkPermissions();if(s.display==='prompt'||s.display==='prompt-with-rationale')s=await LN.requestPermissions();notifOK=s.display==='granted'}
-        if(!notifOK)return;
+        if(!notifOK){const nx=nextUp();Wb.startRest({end:at,workout:(W&&W.name)||'Workout',next:nx.name,detail:nx.detail}).catch(()=>{});return}
         await LN.cancel({notifications:[{id:REST_ID}]}).catch(()=>{});
+        const nx=nextUp();
+        Wb.startRest({end:at,workout:(W&&W.name)||'Workout',next:nx.name,detail:nx.detail}).catch(()=>{});
         const ex=W&&W.ex&&W.ex.find(e=>e.sets.some(x=>!x.done));
         await LN.schedule({notifications:[{id:REST_ID,title:'Rest over',body:ex?'Next up: '+exOf(ex.id).name+'.':'Time for your next set.',schedule:{at:new Date(at)},sound:'default',foreground:false,threadIdentifier:'rest'}]});
       }catch(e){}
     },
-    restOff(){LN.cancel({notifications:[{id:REST_ID}]}).catch(()=>{})},
+    restOff(){LN.cancel({notifications:[{id:REST_ID}]}).catch(()=>{});Wb.endRest().catch(()=>{})},
+    widgetSoon(){clearTimeout(o.wt);o.wt=setTimeout(()=>o.widget(),700)},
     widget(){
       try{
         const days=[...new Set(D().all.map(s=>s.date))].sort(),cut=localISO(new Date(Date.now()-400*864e5)),cut60=localISO(new Date(Date.now()-60*864e5));
         const weeks=[...new Set(days.filter(d=>d>=cut).map(d=>localISO(weekStart(pd(d)))))].sort().slice(-60);
-        const data=JSON.stringify({v:1,goal:S.settings.goal||4,dates:D().all.filter(s=>s.date>=cut60).map(s=>s.date),weeks,routines:allRoutines().slice(0,8).map(r=>({id:r.id,name:r.name,n:r.ex.length})),dark:true});
+        const data=JSON.stringify({v:1,goal:S.settings.goal||4,dates:D().all.filter(s=>s.date>=cut60).map(s=>s.date),weeks,routines:allRoutines().slice(0,8).map(r=>({id:r.id,name:r.name,n:r.ex.length})),active:W&&!W.editing?{name:W.name||'Workout',start:W.start||Date.now(),ex:W.ex.slice(0,12).map(e=>({n:exOf(e.id).name,d:e.sets.filter(x=>x.done).length,t:e.sets.length}))}:null,dark:true});
         if(data===lastWidget)return;lastWidget=data;Wb.update({data}).catch(()=>{});
       }catch(e){}
     },
@@ -631,7 +635,8 @@ const N=(()=>{
       if(!url||linkSeen[url]&&Date.now()-linkSeen[url]<2500)return;linkSeen[url]=Date.now();
       const m=String(url).match(/^overload:\/\/([^/?#]+)\/?([^?#]*)/i);if(!m)return;
       const go=()=>{
-        if(m[1]==='start'){if(W){location.hash='workout';return}location.hash='home';render();startSheet()}
+        if(m[1]==='resume'){if(W){location.hash='workout';return}location.hash='home';render();startSheet()}
+        else if(m[1]==='start'){if(W){location.hash='workout';return}location.hash='home';render();startSheet()}
         else if(m[1]==='workout'&&m[2]){if(W){location.hash='workout';toast('Finish the workout in progress first.');return}A.startRoutine({dataset:{id:decodeURIComponent(m[2])}})}
       };
       booted?go():pendingLink=go;
@@ -639,6 +644,12 @@ const N=(()=>{
   return o;
 })();
 let pendingLink=null;
+// The next set still to do in the running workout, for the rest-timer Live Activity.
+function nextUp(){
+  if(!W||!W.ex)return{name:'',detail:''};
+  for(const e of W.ex){const j=e.sets.findIndex(x=>!x.done);if(j>=0)return{name:exOf(e.id).name,detail:'Set '+(j+1)+' of '+e.sets.length}}
+  return{name:'All sets done',detail:''};
+}
 
 /* ---------- lookups + units ---------- */
 const allTypes=()=>TYPES.concat(S.settings.customTypes||[]);
@@ -1000,7 +1011,7 @@ function finishSheet(){
 const R={end:0,iv:null},HID={from:0,to:0};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){HID.from=Date.now();HID.to=Infinity}else HID.to=Date.now()});
 function restStart(sec){R.end=Date.now()+sec*1000;$('#rest').style.display='flex';clearInterval(R.iv);R.iv=setInterval(restTick,250);N.restOn(R.end);restTick()}
-function restStop(){clearInterval(R.iv);$('#rest').style.display='none';if(R.end>Date.now())N.restOff();R.end=0}
+function restStop(){clearInterval(R.iv);$('#rest').style.display='none';if(R.end)N.restOff();R.end=0}
 function restTick(){const left=(R.end-Date.now())/1000;if(left<=0){const quietEnd=NATIVE&&R.end>=HID.from&&R.end<=HID.to;restStop();if(quietEnd)return;N.buzz('end');try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.35)}catch(e){}toast('Rest over. Next set.');return}$('#restNum').textContent=fDur(Math.ceil(left))}
 setInterval(()=>{const c=$('#wclock');if(c&&W)c.textContent=fDur((Date.now()-W.start)/1000)},1000);
 
@@ -1332,7 +1343,7 @@ addEventListener('online',()=>{if(route()==='prefs'&&quiet())render()});addEvent
 
 /* ---------- boot ---------- */
 initStore().then(()=>{W=lsGet('draft');if(W&&(!W.ex||!W.id))W=null;healNames();render();setTimeout(()=>checkUpdate(false),4000);
-  if(NATIVE){N.widget();if(pendingLink){const f=pendingLink;pendingLink=null;f()}}});
+  if(NATIVE){if(!R.end)N.restOff();N.widget();if(pendingLink){const f=pendingLink;pendingLink=null;f()}}});
 if(NATIVE){
   try{N.Kb.setAccessoryBarVisible({isVisible:true}).catch(()=>{})}catch(e){}
   N.App.addListener('appUrlOpen',e=>N.link(e&&e.url));
